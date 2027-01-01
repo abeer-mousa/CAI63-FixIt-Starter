@@ -52,6 +52,18 @@ else
     -p 127.0.0.1:3306:3306 mysql:8.4 >/dev/null
 fi
 
+# Copy MySQL's RSA public key for secure Node.js app-user authentication.
+for attempt in {1..30}; do
+  if docker cp fixit-mysql:/var/lib/mysql/public_key.pem .devcontainer/mysql-public-key.pem 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+[[ -f .devcontainer/mysql-public-key.pem ]] || {
+  echo "MySQL public key is unavailable. Ask your teacher; do not delete .mysql-data."
+  exit 1
+}
+
 # Verify an actual app-user connection, not just a running process.
 for attempt in {1..90}; do
   if node scripts/check-environment.js >/dev/null 2>&1; then
