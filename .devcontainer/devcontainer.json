@@ -1,0 +1,24 @@
+{
+  "name": "CAI63 FixIt Classroom",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "remoteUser": "node",
+  "forwardPorts": [
+    3000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "FixIt Preview",
+      "onAutoForward": "notify"
+    },
+    "3306": {
+      "label": "MySQL - internal only",
+      "onAutoForward": "ignore"
+    }
+  },
+  "postCreateCommand": "if [ -f package-lock.json ]; then npm ci; else npm install; fi",
+  "postStartCommand": "bash .devcontainer/start-db.sh",
+  "waitFor": "postStartCommand"
+}
